@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ cancha.nombre }} - Cancha Py</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <a class="brand" href="/">← Volver al Mapa</a>
+    <span>{{ cancha.nombre }}</span>
+</header>
+<div class="container">
+    {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+    <div class="card">
+        <h2>{{ cancha.nombre }}</h2>
+        <p>📍 {{ cancha.direccion }} | 💰 Gs. {{ "{:,}".format(cancha.precio) }} / hora</p>
+        {% if cancha.promocion %}
+            <p style="color:#2E9B3E; font-weight:bold;">🔥 Promoción: {{ cancha.promocion }}</p>
+        {% endif %}
+        <form method="GET">
+            <label>Elegir día:</label>
+            <input type="date" name="fecha" value="{{ fecha }}" onchange="this.form.submit()" style="max-width:220px;">
+        </form>
+    </div>
+
+    <div class="hora-grid">
+        {% for h in horas %}
+            {% set info = estado[h] %}
+            <div class="hora-box {{ 'ocupado' if info.ocupado }}">
+                <h3>🕒 {{ h }}</h3>
+                {% if info.ocupado %}
+                    <p><strong>⛔ Reservado</strong></p>
+                {% else %}
+                    <p><span class="badge-junte">👥 Junte: {{ info.junte_count }} jugador(es)</span></p>
+                    {% if session.rol == 'futbolista' %}
+                        <form method="POST" action="/reservar/{{ cancha.id }}" style="margin-bottom:8px;">
+                            <input type="hidden" name="fecha" value="{{ fecha }}">
+                            <input type="hidden" name="hora" value="{{ h }}">
+                            <input type="hidden" name="tipo" value="desafio">
+                            <select name="cantidad_horas" style="padding:4px; margin:4px 0;">
+                                <option value="1">1 hora</option>
+                                <option value="2">2 horas</option>
+                                <option value="3">3 horas</option>
+                            </select>
+                            <button class="btn btn-azul" type="submit" style="width:100%;">⚔️ Desafío (Equipo)</button>
+                        </form>
+                        {% if not info.ya_anotado %}
+                        <form method="POST" action="/reservar/{{ cancha.id }}">
+                            <input type="hidden" name="fecha" value="{{ fecha }}">
+                            <input type="hidden" name="hora" value="{{ h }}">
+                            <input type="hidden" name="tipo" value="junte">
+                            <button class="btn" type="submit" style="width:100%;">🤝 Sumarme al Junte</button>
+                        </form>
+                        {% else %}
+                            <small>✅ Ya estás anotado en el Junte</small>
+                        {% endif %}
+                    {% else %}
+                        <small><a href="/login">Ingresá como futbolista</a> para reservar</small>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - Cancha Py</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container" style="max-width:480px;">
+    <div class="card">
+        <h2>Registro de {{ 'Dueño de Cancha' if tipo == 'dueno' else 'Futbolista' }}</h2>
+        {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+        <form method="POST">
+            {% if tipo == 'dueno' %}
+                <label>Nombre de la cancha sintética</label>
+                <input type="text" name="nombre_cancha" required>
+            {% endif %}
+            <label>Nombres y apellidos completos</label>
+            <input type="text" name="nombre_completo" required>
+            <label>Número de C.I.</label>
+            <input type="text" name="ci" required>
+            <label>Número de celular</label>
+            <input type="text" name="celular" required>
+            <label>Correo electrónico</label>
+            <input type="email" name="email" required>
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
+            <button class="btn" type="submit" style="width:100%;">Crear cuenta</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel del Dueño - Cancha Py</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <a class="brand" href="/">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Cancha Py">
+        Cancha Py
+    </a>
+    <nav>
+        <a href="/">Ver Mapa</a>
+        <a href="/logout">Salir</a>
+    </nav>
+</header>
+
+<div class="container">
+    {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+
+    <div class="card">
+        <h2>Mis canchas en este local</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            {% for item in canchas %}
+                <a class="btn {% if item['id'] != cancha['id'] %}btn-azul{% endif %}"
+                   href="{{ url_for('panel_dueno', cancha_id=item['id'], fecha=fecha) }}">
+                    {{ item['nombre'] }} {% if not item['activa'] %}(Suspendida){% endif %}
+                </a>
+            {% endfor %}
+        </div>
+        <p style="color:#475569; margin:0;">
+            Editando actualmente: <strong>{{ cancha['nombre'] }}</strong> — {{ cancha['direccion'] }}
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Editar datos de {{ cancha['nombre'] }}</h3>
+        <form method="POST">
+            <input type="hidden" name="accion" value="editar">
+            <input type="hidden" name="cancha_id" value="{{ cancha['id'] }}">
+
+            <label>Nombre de la cancha</label>
+            <input type="text" name="nombre" value="{{ cancha['nombre'] }}" required>
+
+            <label>Dirección / Barrio</label>
+            <input type="text" name="direccion" value="{{ cancha['direccion'] }}" required>
+
+            <label>Latitud</label>
+            <input type="text" name="lat" value="{{ cancha['lat'] }}" required>
+
+            <label>Longitud</label>
+            <input type="text" name="lng" value="{{ cancha['lng'] }}" required>
+
+            <label>Precio por hora (Gs.)</label>
+            <input type="number" name="precio" value="{{ cancha['precio'] }}" required>
+
+            <label>Promoción</label>
+            <input type="text" name="promocion" value="{{ cancha['promocion'] }}">
+
+            <button class="btn" type="submit">Guardar cambios</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>+ Agregar otra cancha en el mismo local</h3>
+        <form method="POST">
+            <input type="hidden" name="accion" value="agregar">
+
+            <label>Nombre de la nueva cancha (ej. Cancha 2 - Sintética 5)</label>
+            <input type="text" name="nombre_nueva" required>
+
+            <label>Precio por hora (Gs.)</label>
+            <input type="number" name="precio_nuevo" value="{{ cancha['precio'] }}" required>
+
+            <label>Promoción (opcional)</label>
+            <input type="text" name="promocion_nueva" placeholder="Ej. 2x1 los martes">
+
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+                <input type="checkbox" name="copiar_ubicacion" value="1" checked style="width:auto; margin:0;">
+                Usar la misma dirección y coordenadas GPS de {{ cancha['nombre'] }}
+            </label>
+
+            <button class="btn btn-azul" type="submit" style="margin-top:12px;">Agregar cancha al local</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Reservas y bloqueos de {{ cancha['nombre'] }}</h3>
+        <form method="GET" style="display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+            <input type="hidden" name="cancha_id" value="{{ cancha['id'] }}">
+            <div style="flex:1; min-width:200px;">
+                <label>Fecha</label>
+                <input type="date" name="fecha" value="{{ fecha }}">
+            </div>
+            <button class="btn btn-azul" type="submit">Ver fecha</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('bloquear_hora') }}" style="display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-top:12px;">
+            <input type="hidden" name="cancha_id" value="{{ cancha['id'] }}">
+            <input type="hidden" name="fecha" value="{{ fecha }}">
+            <div style="flex:1; min-width:160px;">
+                <label>Bloquear hora (reserva externa)</label>
+                <select name="hora">
+                    {% for h in range(8, 24) %}
+                        {% set hs = "%02d:00"|format(h) %}
+                        <option value="{{ hs }}">{{ hs }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-rojo" type="submit">Bloquear horario</button>
+        </form>
+
+        {% if reservas %}
+            <ul style="margin-top:16px;">
+                {% for r in reservas %}
+                    <li><strong>{{ r['hora'] }}</strong> — {{ r['tipo'] }}{% if r['nombre_completo'] %} ({{ r['nombre_completo'] }}){% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="color:#64748b; margin-top:14px;">Sin reservas registradas en esta fecha.</p>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

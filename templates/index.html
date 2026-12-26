@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cancha Py - Encuentra tu cancha</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+<header>
+    <a class="brand" href="/">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Cancha Py">
+        Cancha Py
+    </a>
+    <nav>
+        {% if session.user_id %}
+            <span>Hola, {{ session.nombre }}</span>
+            {% if session.rol == 'dueno' %}<a href="/dueno">Mi Cancha</a>{% endif %}
+            {% if session.rol == 'admin' %}<a href="/admin">Admin</a>{% endif %}
+            <a href="/logout">Salir</a>
+        {% else %}
+            <a href="/registro/futbolista">Soy Futbolista</a>
+            <a href="/registro/dueno">Soy Dueño</a>
+            <a href="/login">Ingresar</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="container">
+    {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+
+    <div class="card" style="text-align:center;">
+        <img src="{{ url_for('static', filename='logo.jpg') }}"
+             alt="Logo Cancha Py"
+             style="max-width:280px; width:100%; border-radius:16px; border:3px solid #0B4F8A; margin-bottom:14px;">
+        <h1 style="margin:6px 0; color:#0B4F8A;">Cancha Py</h1>
+        <p style="max-width:700px; margin:0 auto 18px; line-height:1.6; color:#334155;">
+            Conectamos canchas sintéticas de todo Paraguay con jugadores. Los <strong>dueños</strong> publican su
+            ubicación, precios, promociones y horarios; los <strong>futbolistas</strong> buscan canchas cercanas y
+            reservan en modo <strong>Desafío</strong> (equipo completo) o <strong>Junte</strong> (anotarse en un horario
+            con otros jugadores sin equipo).
+        </p>
+
+        {% if not session.user_id %}
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <a class="btn" href="/registro/futbolista">Soy Futbolista</a>
+            <a class="btn btn-azul" href="/registro/dueno">Soy Dueño de Cancha</a>
+            <a class="btn" style="background:#1FA2E0;" href="/login">Ya tengo cuenta</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Canchas sintéticas cerca de ti en Paraguay</h2>
+        <div id="map"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('map').setView([-25.5163, -54.6114], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            const { latitude, longitude } = pos.coords;
+            map.setView([latitude, longitude], 13);
+            L.circleMarker([latitude, longitude], {color: '#1FA2E0', radius: 8})
+                .addTo(map).bindPopup("<b>¡Tú estás aquí!</b>");
+        });
+    }
+
+    const canchas = {{ canchas | tojson }};
+    canchas.forEach(c => {
+        L.marker([c.lat, c.lng]).addTo(map)
+            .bindPopup(`
+                <b>${c.nombre}</b><br>
+                Gs. ${c.precio.toLocaleString()} / hora<br>
+                ${c.promocion ? 'Promo: ' + c.promocion + '<br>' : ''}
+                <a href="/cancha/${c.id}">Ver horarios (Desafío / Junte)</a>
+            `);
+    });
+</script>
+</body>
+</html>

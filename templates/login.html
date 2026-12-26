@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingresar - Cancha Py</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container" style="max-width:420px;">
+    <div class="card">
+        <h2>Iniciar Sesión en Cancha Py</h2>
+        {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+        <form method="POST">
+            <label>Correo electrónico</label>
+            <input type="email" name="email" required>
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
+            <button class="btn btn-azul" type="submit" style="width:100%;">Ingresar</button>
+        </form>
+        <p style="text-align:center; margin-top:16px;">
+            <a href="/">Volver al mapa</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso Interno - Cancha Py</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container" style="max-width:420px; margin-top:48px;">
+    <div class="card">
+        <h2>🔐 Acceso Interno de Administración</h2>
+        <p style="color:#475569;">Uso exclusivo para gestión de mensualidades y canchas.</p>
+        {% for msg in get_flashed_messages() %}<div class="alert">{{ msg }}</div>{% endfor %}
+        <form method="POST">
+            <label>Correo del administrador</label>
+            <input type="email" name="email" required>
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
+            <button class="btn btn-azul" type="submit" style="width:100%;">Entrar al Panel Admin</button>
+        </form>
+        <p style="text-align:center; margin-top:14px;">
+            <a href="/">Volver al inicio</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

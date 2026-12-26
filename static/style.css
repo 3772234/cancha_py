@@ -1,0 +1,144 @@
+:root {
+    --azul: #0B4F8A;
+    --celeste: #1FA2E0;
+    --verde: #2E9B3E;
+    --fondo: #F4F8FB;
+    --texto: #1E293B;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    margin: 0;
+}
+
+header {
+    background: linear-gradient(90deg, var(--azul), var(--celeste));
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    font-size: 1.4rem;
+}
+
+.brand img {
+    height: 54px;
+    width: auto;
+    border-radius: 10px;
+    border: 2px solid white;
+    background: white;
+    padding: 2px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(11, 79, 138, 0.08);
+}
+
+.btn {
+    display: inline-block;
+    background: var(--verde);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-azul {
+    background: var(--azul);
+}
+
+.btn-rojo {
+    background: #dc2626;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.alert {
+    background: #dbeafe;
+    color: var(--azul);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: bold;
+}
+
+#map {
+    height: 420px;
+    border-radius: 12px;
+    border: 3px solid var(--azul);
+}
+
+.hora-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.hora-box {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    background: #fff;
+}
+
+.hora-box.ocupado {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.badge-junte {
+    background: var(--celeste);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
